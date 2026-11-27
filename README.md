@@ -212,13 +212,20 @@ npm run build
 
 **Latest verified result:** 4 Vitest tests passed; the Angular production build succeeded. The build reports non-blocking component stylesheet budget warnings. Production files are generated under `frontend\dist\frontend\browser`.
 
-## Screenshots
+## Application Screenshots
 
-Screenshots are not included yet. For an assignment submission, run the application with fictional data, capture the following screens, and add the actual image files to the repository:
+### 1. Dashboard
 
-1. Dashboard overview.
-2. Patient directory showing registration and search.
-3. Today's appointment schedule.
-4. Completed consultation form and selected patient's consultation history.
+![CarePoint dashboard](screenshots/Dashboard.png)
 
-Once added, replace this note with Markdown links to the actual screenshot files.
+### 2. Patient Management
+
+![Patient management](screenshots/Patient%20Management.png)
+
+### 3. Appointment Management
+
+![Appointment management](screenshots/Appoint%20Management.png)
+
+### 4. Consultation Management
+
+![Consultation management](screenshots/Consultation%20Management.png)
