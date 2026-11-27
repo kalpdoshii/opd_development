@@ -1,0 +1,137 @@
+<div class="module-heading">
+  <div>
+    <div class="eyebrow">CLINICAL NOTES</div>
+    <h1>Consultations</h1>
+    <p>Record patient vitals and notes to complete an appointment.</p>
+  </div>
+  <div class="heading-badge"><span aria-hidden="true">✓</span> Patient records</div>
+</div>
+
+<div class="consultation-layout">
+  <section class="panel form-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Complete a consultation</h2>
+        <p>Select an appointment and capture the visit.</p>
+      </div>
+      <span class="panel-icon" aria-hidden="true">✚</span>
+    </div>
+
+    <form [formGroup]="consultationForm" (ngSubmit)="completeConsultation()" novalidate>
+      <label class="field">
+        <span>Appointment <b>*</b></span>
+        <select formControlName="appointmentId" (change)="onAppointmentChange($event)">
+          <option value="" disabled>{{ loadingOptions ? 'Loading appointments...' : 'Select an appointment' }}</option>
+          @for (appointment of appointments; track appointment.id) {
+            <option [value]="appointment.id">
+              {{ appointment.patientName }} · {{ appointment.doctorName }} · {{ appointment.appointmentDateTime | date: 'd MMM, h:mm a' }}
+            </option>
+          }
+        </select>
+        @if (consultationForm.controls.appointmentId.touched && consultationForm.controls.appointmentId.invalid) {
+          <small class="field-error">Select an appointment that has not been completed.</small>
+        }
+      </label>
+
+      @if (!loadingOptions && appointments.length === 0) {
+        <div class="inline-hint">There are no appointments waiting for consultation. Book an appointment first.</div>
+      }
+
+      <div class="field-row">
+        <label class="field">
+          <span>Blood pressure <b>*</b></span>
+          <input type="text" formControlName="bloodPressure" placeholder="e.g. 120/80" />
+          @if (consultationForm.controls.bloodPressure.touched && consultationForm.controls.bloodPressure.invalid) {
+            <small class="field-error">Enter the blood pressure reading.</small>
+          }
+        </label>
+        <label class="field">
+          <span>Temperature <b>*</b></span>
+          <div class="input-suffix">
+            <input type="number" formControlName="temperature" min="30" max="45" step="0.1" />
+            <span>°C</span>
+          </div>
+          @if (consultationForm.controls.temperature.touched && consultationForm.controls.temperature.invalid) {
+            <small class="field-error">Enter a temperature between 30 and 45°C.</small>
+          }
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Consultation notes <b>*</b></span>
+        <textarea formControlName="notes" rows="4" maxlength="2000"
+          placeholder="Symptoms, assessment, advice or follow-up..."></textarea>
+        @if (consultationForm.controls.notes.touched && consultationForm.controls.notes.invalid) {
+          <small class="field-error">Add notes for this consultation (up to 2,000 characters).</small>
+        }
+      </label>
+
+      @if (errorMessage) {
+        <div class="alert error-alert" role="alert">{{ errorMessage }}</div>
+      }
+      @if (successMessage) {
+        <div class="alert success-alert" role="status">{{ successMessage }}</div>
+      }
+
+      <button class="primary-button full-button" type="submit"
+        [disabled]="saving || loadingOptions || appointments.length === 0">
+        @if (saving) { <span class="spinner"></span> Saving consultation... }
+        @else { <span aria-hidden="true">✓</span> Mark consultation completed }
+      </button>
+    </form>
+  </section>
+
+  <section class="panel history-panel">
+    <div class="panel-heading history-heading">
+      <div>
+        <h2>Completed consultations</h2>
+        <p>Review consultation records for a patient.</p>
+      </div>
+      <span class="count-pill">{{ consultations.length }}</span>
+    </div>
+
+    <label class="field patient-select">
+      <span>Patient</span>
+      <select [value]="selectedPatientId" (change)="onPatientChange($event)">
+        <option value="">Select a patient to view records</option>
+        @for (patient of patients; track patient.id) {
+          <option [value]="patient.id">{{ patient.name }} · {{ patient.phoneNumber }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Completed</th><th>Doctor</th><th>Vitals</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          @if (loadingRecords) {
+            <tr><td class="table-state" colspan="4"><span class="spinner"></span> Loading records...</td></tr>
+          } @else if (!selectedPatientId) {
+            <tr><td class="table-state empty-state" colspan="4">
+              <span class="empty-icon" aria-hidden="true">▤</span>
+              <strong>Select a patient</strong>
+              <span>Completed visits will be shown here.</span>
+            </td></tr>
+          } @else if (consultations.length === 0) {
+            <tr><td class="table-state empty-state" colspan="4">
+              <span class="empty-icon" aria-hidden="true">▤</span>
+              <strong>No completed consultations</strong>
+              <span>This patient does not have completed visits yet.</span>
+            </td></tr>
+          } @else {
+            @for (consultation of consultations; track consultation.id) {
+              <tr>
+                <td>{{ consultation.completedAt | date: 'd MMM yyyy, h:mm a' }}</td>
+                <td>{{ consultation.doctorName }}</td>
+                <td><span class="vital-chip">{{ consultation.bloodPressure }}</span><span class="vital-chip">{{ consultation.temperature }}°C</span></td>
+                <td class="notes-cell" [title]="consultation.notes">{{ consultation.notes }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

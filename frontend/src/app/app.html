@@ -1,0 +1,76 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <button class="brand" type="button" (click)="setView('dashboard')" aria-label="CarePoint dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M13 5h6v8h8v6h-8v8h-6v-8H5v-6h8V5Z" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>CarePoint</strong>
+        <small>OPD MANAGEMENT</small>
+      </span>
+    </button>
+
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button type="button" [class.active]="activeView === 'dashboard'" [attr.aria-current]="activeView === 'dashboard' ? 'page' : null" (click)="setView('dashboard')">
+        <span class="nav-icon" aria-hidden="true">00</span>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" [class.active]="activeView === 'patients'" [attr.aria-current]="activeView === 'patients' ? 'page' : null" (click)="setView('patients')">
+        <span class="nav-icon" aria-hidden="true">01</span>
+        <span>Patients</span>
+      </button>
+      <button type="button" [class.active]="activeView === 'appointments'" [attr.aria-current]="activeView === 'appointments' ? 'page' : null" (click)="setView('appointments')">
+        <span class="nav-icon" aria-hidden="true">02</span>
+        <span>Appointments</span>
+      </button>
+      <button type="button" [class.active]="activeView === 'consultations'" [attr.aria-current]="activeView === 'consultations' ? 'page' : null" (click)="setView('consultations')">
+        <span class="nav-icon" aria-hidden="true">03</span>
+        <span>Consultations</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-note">
+      <span class="note-icon" aria-hidden="true">+</span>
+      <strong>Care starts here</strong>
+      <p>Keep every visit organized and every patient at the centre of care.</p>
+    </div>
+
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>
+      Clinic workspace
+      <span class="version-label">MVP</span>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div>
+        <div class="breadcrumb">Clinic <span>/</span> <strong>Patient care</strong></div>
+      </div>
+      <div class="topbar-right">
+        <span class="today-label">{{ today | date: 'EEEE, d MMM yyyy' }}</span>
+        <span class="avatar" aria-label="Clinic user">CP</span>
+      </div>
+    </header>
+
+    <section class="page-content">
+      @switch (activeView) {
+        @case ('dashboard') {
+          <app-dashboard (navigateTo)="setView($event)" />
+        }
+        @case ('patients') {
+          <app-patient-module />
+        }
+        @case ('appointments') {
+          <app-appointment-module />
+        }
+        @case ('consultations') {
+          <app-consultation-module />
+        }
+      }
+    </section>
+  </main>
+</div>

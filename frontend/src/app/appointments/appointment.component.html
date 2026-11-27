@@ -1,0 +1,112 @@
+<div class="module-heading">
+  <div>
+    <div class="eyebrow">VISIT SCHEDULING</div>
+    <h1>Appointments</h1>
+    <p>Book a visit for a registered patient and keep today's schedule in view.</p>
+  </div>
+  <div class="heading-badge"><span aria-hidden="true">◷</span> Today's schedule</div>
+</div>
+
+<div class="module-grid">
+  <section class="panel form-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Book an appointment</h2>
+        <p>Choose a patient, doctor and time.</p>
+      </div>
+      <span class="panel-icon" aria-hidden="true">◷</span>
+    </div>
+
+    <form [formGroup]="appointmentForm" (ngSubmit)="submitAppointment()" novalidate>
+      <label class="field">
+        <span>Patient <b>*</b></span>
+        <select formControlName="patientId">
+          <option value="" disabled>{{ loadingPatients ? 'Loading patients...' : 'Select a registered patient' }}</option>
+          @for (patient of patients; track patient.id) {
+            <option [value]="patient.id">{{ patient.name }} · {{ patient.phoneNumber }}</option>
+          }
+        </select>
+        @if (appointmentForm.controls.patientId.touched && appointmentForm.controls.patientId.invalid) {
+          <small class="field-error">{{ patients.length ? 'Select a patient.' : 'Register a patient before booking.' }}</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Doctor name <b>*</b></span>
+        <input type="text" formControlName="doctorName" placeholder="e.g. Dr. Mehta" />
+        @if (appointmentForm.controls.doctorName.touched && appointmentForm.controls.doctorName.invalid) {
+          <small class="field-error">Enter the doctor's name.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Appointment date and time <b>*</b></span>
+        <input type="datetime-local" formControlName="appointmentDateTime" [min]="minDateTime" />
+        @if (appointmentForm.controls.appointmentDateTime.touched && appointmentForm.controls.appointmentDateTime.invalid) {
+          <small class="field-error">Choose a future date and time.</small>
+        }
+      </label>
+
+      @if (formErrorMessage) {
+        <div class="alert error-alert" role="alert">{{ formErrorMessage }}</div>
+      }
+      @if (successMessage) {
+        <div class="alert success-alert" role="status">{{ successMessage }}</div>
+      }
+
+      <button class="primary-button full-button" type="submit"
+        [disabled]="saving || loadingPatients || patients.length === 0">
+        @if (saving) { <span class="spinner"></span> Booking appointment... }
+        @else { <span aria-hidden="true">+</span> Book appointment }
+      </button>
+    </form>
+
+    @if (!loadingPatients && patients.length === 0) {
+      <div class="inline-hint">You need to register a patient before booking an appointment.</div>
+    }
+  </section>
+
+  <section class="panel list-panel">
+    <div class="panel-heading list-heading">
+      <div>
+        <h2>Today's appointments <span class="count-pill">{{ appointments.length }}</span></h2>
+        <p>Visits scheduled for today, in chronological order.</p>
+      </div>
+      <button class="text-button" type="button" (click)="loadTodayAppointments()" [disabled]="loading">
+        Refresh
+      </button>
+    </div>
+
+    @if (scheduleErrorMessage) {
+      <div class="alert error-alert" role="alert">{{ scheduleErrorMessage }}</div>
+    }
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Phone</th></tr>
+        </thead>
+        <tbody>
+          @if (loading) {
+            <tr><td class="table-state" colspan="4"><span class="spinner"></span> Loading today's appointments...</td></tr>
+          } @else if (appointments.length === 0) {
+            <tr><td class="table-state empty-state" colspan="4">
+              <span class="empty-icon" aria-hidden="true">◷</span>
+              <strong>No appointments scheduled today</strong>
+              <span>New bookings for today will appear here.</span>
+            </td></tr>
+          } @else {
+            @for (appointment of appointments; track appointment.id) {
+              <tr>
+                <td><span class="time-chip">{{ appointment.appointmentDateTime | date: 'h:mm a' }}</span></td>
+                <td><strong>{{ appointment.patientName }}</strong></td>
+                <td>{{ appointment.doctorName }}</td>
+                <td class="phone-cell">{{ appointment.patientPhoneNumber }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

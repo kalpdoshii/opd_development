@@ -1,0 +1,107 @@
+<div class="dashboard-heading">
+  <div>
+    <div class="eyebrow">CLINIC OVERVIEW</div>
+    <h1>Dashboard</h1>
+    <p>A clear view of today's outpatient care and clinic activity.</p>
+  </div>
+  <button class="refresh-button" type="button" (click)="refresh()" [disabled]="loading">
+    @if (loading) { <span class="spinner" aria-hidden="true"></span> Loading }
+    @else { <span aria-hidden="true">↻</span> Refresh data }
+  </button>
+</div>
+
+@if (errorMessage) {
+  <div class="alert error-alert" role="alert">
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="refresh()" [disabled]="loading">Retry</button>
+  </div>
+}
+
+<section class="summary-grid" aria-label="Clinic summary">
+  <article class="summary-card">
+    <div class="summary-icon patients-icon" aria-hidden="true">♙</div>
+    <div class="summary-copy">
+      <span>Registered patients</span>
+      <strong>@if (loading) { — } @else { {{ patientCount }} }</strong>
+      <small>In the patient directory</small>
+    </div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-icon appointments-icon" aria-hidden="true">◷</div>
+    <div class="summary-copy">
+      <span>Today's appointments</span>
+      <strong>@if (loading) { — } @else { {{ todayAppointments.length }} }</strong>
+      <small>{{ todayAppointments.length === 1 ? 'Visit scheduled today' : 'Visits scheduled today' }}</small>
+    </div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-icon consultations-icon" aria-hidden="true">✓</div>
+    <div class="summary-copy">
+      <span>Awaiting consultation</span>
+      <strong>@if (loading) { — } @else { {{ pendingConsultationCount }} }</strong>
+      <small>Appointments not yet completed</small>
+    </div>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel schedule-panel">
+    <div class="panel-heading">
+      <div>
+        <div class="eyebrow">ON THE SCHEDULE</div>
+        <h2>Today's appointments</h2>
+        <p>{{ todayAppointments.length }} visits scheduled for today</p>
+      </div>
+      <button class="text-button" type="button" (click)="navigateTo.emit('appointments')">
+        View schedule <span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <div class="schedule-list" aria-live="polite">
+      @if (loading) {
+        <div class="list-state"><span class="spinner" aria-hidden="true"></span> Loading today's schedule...</div>
+      } @else if (todayAppointments.length === 0) {
+        <div class="list-state empty-state">
+          <span class="empty-icon" aria-hidden="true">◷</span>
+          <strong>No appointments scheduled today</strong>
+          <span>Bookings made for today will appear here.</span>
+        </div>
+      } @else {
+        @for (appointment of todayAppointments; track appointment.id) {
+          <div class="schedule-row">
+            <time class="time-block" [attr.datetime]="appointment.appointmentDateTime">
+              {{ appointment.appointmentDateTime | date: 'h:mm' }}
+              <small>{{ appointment.appointmentDateTime | date: 'a' }}</small>
+            </time>
+            <span class="patient-mark" aria-hidden="true">{{ appointment.patientName.slice(0, 1).toUpperCase() }}</span>
+            <div class="visit-copy">
+              <strong>{{ appointment.patientName }}</strong>
+              <span>{{ appointment.doctorName }} · {{ appointment.patientPhoneNumber }}</span>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </article>
+
+  <article class="panel actions-panel">
+    <div class="eyebrow">QUICK ACTIONS</div>
+    <h2>Keep care moving</h2>
+    <p>Go straight to the task you need to complete.</p>
+    <button class="action-link" type="button" (click)="navigateTo.emit('patients')">
+      <span class="action-icon" aria-hidden="true">+</span>
+      <span><strong>Register a patient</strong><small>Add a patient to the directory</small></span>
+      <span class="action-arrow" aria-hidden="true">→</span>
+    </button>
+    <button class="action-link" type="button" (click)="navigateTo.emit('appointments')">
+      <span class="action-icon" aria-hidden="true">◷</span>
+      <span><strong>Book an appointment</strong><small>Schedule a registered patient</small></span>
+      <span class="action-arrow" aria-hidden="true">→</span>
+    </button>
+    <button class="action-link" type="button" (click)="navigateTo.emit('consultations')">
+      <span class="action-icon" aria-hidden="true">✓</span>
+      <span><strong>Complete a consultation</strong><small>Record vitals and visit notes</small></span>
+      <span class="action-arrow" aria-hidden="true">→</span>
+    </button>
+  </article>
+</section>

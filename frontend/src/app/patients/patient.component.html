@@ -1,0 +1,120 @@
+<div class="module-heading">
+  <div>
+    <div class="eyebrow">PATIENT DIRECTORY</div>
+    <h1>Patients</h1>
+    <p>Register patients and keep their contact details easy to find.</p>
+  </div>
+  <div class="heading-badge"><span aria-hidden="true">✚</span> Patient care</div>
+</div>
+
+<div class="module-grid">
+  <section class="panel form-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Register a patient</h2>
+        <p>Enter the patient's basic information.</p>
+      </div>
+      <span class="panel-icon" aria-hidden="true">+</span>
+    </div>
+
+    <form [formGroup]="patientForm" (ngSubmit)="submitPatient()" novalidate>
+      <label class="field">
+        <span>Patient name <b>*</b></span>
+        <input type="text" formControlName="name" placeholder="e.g. Ananya Sharma" autocomplete="name" />
+        @if (patientForm.controls.name.touched && patientForm.controls.name.invalid) {
+          <small class="field-error">Enter a name (up to 100 characters).</small>
+        }
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Gender <b>*</b></span>
+          <select formControlName="gender">
+            <option value="" disabled>Select gender</option>
+            <option value="FEMALE">Female</option>
+            <option value="MALE">Male</option>
+            <option value="OTHER">Other</option>
+          </select>
+          @if (patientForm.controls.gender.touched && patientForm.controls.gender.invalid) {
+            <small class="field-error">Select a gender.</small>
+          }
+        </label>
+        <label class="field">
+          <span>Age <b>*</b></span>
+          <div class="input-suffix">
+            <input type="number" formControlName="age" min="0" max="130" />
+            <span>years</span>
+          </div>
+          @if (patientForm.controls.age.touched && patientForm.controls.age.invalid) {
+            <small class="field-error">Age must be between 0 and 130.</small>
+          }
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Phone number <b>*</b></span>
+        <input type="tel" formControlName="phoneNumber" placeholder="e.g. +91 98765 43210" autocomplete="tel" />
+        @if (patientForm.controls.phoneNumber.touched && patientForm.controls.phoneNumber.invalid) {
+          <small class="field-error">Enter a valid phone number (7-20 digits or +, brackets, spaces).</small>
+        }
+      </label>
+
+      @if (errorMessage) {
+        <div class="alert error-alert" role="alert">{{ errorMessage }}</div>
+      }
+      @if (successMessage) {
+        <div class="alert success-alert" role="status">{{ successMessage }}</div>
+      }
+
+      <button class="primary-button full-button" type="submit" [disabled]="saving">
+        @if (saving) { <span class="spinner"></span> Saving patient... }
+        @else { <span aria-hidden="true">+</span> Register patient }
+      </button>
+    </form>
+  </section>
+
+  <section class="panel list-panel">
+    <div class="panel-heading list-heading">
+      <div>
+        <h2>Patient directory <span class="count-pill">{{ patients.length }}</span></h2>
+        <p>Search by patient name or phone number.</p>
+      </div>
+    </div>
+    <label class="search-box">
+      <span aria-hidden="true">⌕</span>
+      <input #searchInput type="search" [value]="search" (input)="onSearchChange(searchInput.value)"
+        placeholder="Search patients..." aria-label="Search patients by name or phone number" />
+      @if (search) {
+        <button type="button" class="clear-search" (click)="searchInput.value = ''; onSearchChange('')"
+          aria-label="Clear search">×</button>
+      }
+    </label>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Patient</th><th>Age / Gender</th><th>Phone number</th></tr>
+        </thead>
+        <tbody>
+          @if (loading) {
+            <tr><td class="table-state" colspan="3"><span class="spinner"></span> Loading patients...</td></tr>
+          } @else if (patients.length === 0) {
+            <tr><td class="table-state empty-state" colspan="3">
+              <span class="empty-icon" aria-hidden="true">◎</span>
+              <strong>{{ search ? 'No matching patients' : 'No patients registered yet' }}</strong>
+              <span>{{ search ? 'Try another name or phone number.' : 'Register a patient to get started.' }}</span>
+            </td></tr>
+          } @else {
+            @for (patient of patients; track patient.id) {
+              <tr>
+                <td><span class="patient-avatar">{{ patient.name.slice(0, 1).toUpperCase() }}</span><strong>{{ patient.name }}</strong></td>
+                <td>{{ patient.age }} <span class="muted">/ {{ patient.gender | lowercase }}</span></td>
+                <td class="phone-cell">{{ patient.phoneNumber }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

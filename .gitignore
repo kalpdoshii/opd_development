@@ -1,0 +1,48 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Local environment and IDE files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local application secrets and credentials
+**/application-local.properties
+**/application-*.local.properties
+**/application-secrets.properties
+**/secrets.properties
+**/secrets/
+*.credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# IDE-generated files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+*.ipr
+*.iws
+*.suo
+*.user
+*.swp
+*~
+.history/
+
+# OS files
+.DS_Store
+Thumbs.db
